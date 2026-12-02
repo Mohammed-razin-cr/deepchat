@@ -1,11 +1,14 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from .database import init_db
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from . import database
+from .database import get_db, init_db
 from .routers import auth_router, extras_router, messages_router, rooms_router, scheduled_router, tasks_router, users_router
 
 
@@ -50,8 +53,13 @@ app.include_router(extras_router.router)
 
 
 @app.get("/api/health")
-def health():
-    return {"status": "ok"}
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Database unavailable: {exc}") from exc
+    dialect = db.get_bind().dialect.name if db.get_bind() is not None else database.engine.dialect.name
+    return {"status": "ok", "database": dialect}
 
 
 # Serve built frontend if present

@@ -9,9 +9,9 @@
   --accent-color: var(--accent-dark);
   --scrollbar-track: #f4f2fa;
   --scrollbar-thumb: #c4b5fd;
-  --autofill-bg: #102042;
-  --autofill-text: #f8fafc;
-  --autofill-ring: rgba(96, 165, 250, 0.75);
+  --autofill-bg: #2a0714;
+  --autofill-text: #fff1f2;
+  --autofill-ring: rgba(244, 63, 94, 0.78);
   --in-oklab: ;
 
   @media (prefers-color-scheme: dark) {
@@ -40,8 +40,8 @@ html.dark {
   color-scheme: dark;
   --scrollbar-track: #0c0916;
   --scrollbar-thumb: #2e254b;
-  --autofill-bg: #111c36;
-  --autofill-text: #f8fafc;
+  --autofill-bg: #260612;
+  --autofill-text: #fff1f2;
 }
 
 html:not(.dark) {
@@ -148,19 +148,19 @@ dialog::backdrop {
 }
 
 .auth-subpanel {
-  background: linear-gradient(180deg var(--in-oklab), rgba(14, 30, 66, 0.56), rgba(9, 20, 46, 0.48));
-  border: 1px solid rgba(147, 197, 253, 0.16);
+  background: linear-gradient(180deg var(--in-oklab), rgba(56, 10, 26, 0.58), rgba(34, 6, 17, 0.5));
+  border: 1px solid rgba(251, 113, 133, 0.19);
   box-shadow:
-    0 8px 32px -12px rgba(2, 6, 23, 0.5),
-    inset 0 1px 0 rgba(191, 219, 254, 0.14);
+    0 8px 32px -12px rgba(15, 2, 7, 0.55),
+    inset 0 1px 0 rgba(253, 164, 175, 0.15);
 }
 
 .auth-subpanel-dark {
-  background: linear-gradient(180deg var(--in-oklab), rgba(7, 16, 38, 0.64), rgba(5, 11, 28, 0.6));
-  border: 1px solid rgba(147, 197, 253, 0.14);
+  background: linear-gradient(180deg var(--in-oklab), rgba(36, 5, 16, 0.66), rgba(22, 3, 11, 0.62));
+  border: 1px solid rgba(251, 113, 133, 0.16);
   box-shadow:
-    0 8px 32px -12px rgba(2, 6, 23, 0.6),
-    inset 0 1px 0 rgba(191, 219, 254, 0.1);
+    0 8px 32px -12px rgba(15, 2, 7, 0.65),
+    inset 0 1px 0 rgba(253, 164, 175, 0.11);
 }
 
 .auth-notch-top {

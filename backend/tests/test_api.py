@@ -609,3 +609,30 @@ def test_unread_counts_mark_all_read_leave_and_call_hand(isolated_env):
             ws.send_json({"type": "call.leave"})
             left_ev = ws.receive_json()
             assert left_ev["type"] == "call.user_left"
+
+
+def test_database_config_health_and_secret_persistence(isolated_env, tmp_path, monkeypatch):
+    from app import config
+
+    assert config.normalize_database_url(None).startswith("sqlite:///")
+    assert config.normalize_database_url("postgres://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert config.normalize_database_url("postgresql://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+
+    pg_engine = database.build_engine("postgresql+psycopg://u:p@localhost:5432/deepchat")
+    assert pg_engine.dialect.name == "postgresql"
+    pg_engine.dispose()
+
+    secret_file = tmp_path / "secret_key.txt"
+    monkeypatch.setattr(config, "SECRET_KEY_FILE", secret_file)
+    monkeypatch.delenv("SECRET_KEY_BASE", raising=False)
+    first_secret = config._load_or_create_secret()
+    assert secret_file.exists()
+    assert config._load_or_create_secret() == first_secret
+
+    monkeypatch.setenv("SECRET_KEY_BASE", "custom-prod-secret")
+    assert config._load_or_create_secret() == "custom-prod-secret"
+
+    with TestClient(app) as client:
+        res = client.get("/api/health")
+        assert res.status_code == 200
+        assert res.json() == {"status": "ok", "database": "sqlite"}

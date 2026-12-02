@@ -6,11 +6,10 @@ from urllib.parse import urljoin
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import text
 from sqlalchemy.orm import Session, joinedload
 from ..auth import get_current_session, get_current_user
 from ..config import UPLOADS_DIR
-from ..database import get_db
+from ..database import get_db, search_message_ids_fts
 from ..models import Bookmark, Boost, Membership, Message, PushSubscription, Room, SearchHistory, SessionRoomUnlock, User, UserSession, utcnow
 from ..push import get_vapid_public_key, send_push_to_user
 from ..schemas import PushSubscriptionRequest, UnfurlRequest
@@ -139,12 +138,7 @@ def search_messages(q: str = "", db: Session = Depends(get_db), sess: UserSessio
             r.id for r in member_rooms if not r.passcode_hash or r.id in unlocked_ids
         }
         if allowed_room_ids:
-            safe_q = '"' + query_str.replace('"', '""') + '"'
-            rows = db.execute(
-                text("SELECT message_id FROM messages_fts WHERE messages_fts MATCH :q LIMIT 50"),
-                {"q": safe_q},
-            ).fetchall()
-            msg_ids = [r[0] for r in rows]
+            msg_ids = search_message_ids_fts(db, query_str, allowed_room_ids, limit=50)
             if not msg_ids:
                 msgs = (
                     db.query(Message)

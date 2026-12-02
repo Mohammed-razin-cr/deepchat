@@ -40,3 +40,8 @@ python -m venv .venv
 docker build -t deepchat .
 docker run -d --name deepchat -p 3000:3000 -v deepchat_data:/app/backend/storage deepchat
 ```
+
+### Database & Environment Configuration
+- **SQLite (default):** Stores data in `backend/storage/deepchat.db` (WAL + FTS5 full-text search).
+- **PostgreSQL (recommended for multi-user scale):** Set `DATABASE_URL` (for example `postgresql://user:pass@localhost:5432/deepchat`) and `SECRET_KEY_BASE`. DeepChat initializes schema, JSONB/Timestamp columns, and GIN full-text search automatically on startup, and exposes readiness at `GET /api/health`.
+- See [.env.example](.env.example) for environment variables.

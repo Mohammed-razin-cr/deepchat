@@ -83,7 +83,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
       <header className="w-full max-w-7xl mx-auto px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-400/35 flex items-center justify-center text-blue-300 shadow-sm shadow-blue-500/25">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500/25 via-red-500/20 to-pink-500/25 border border-rose-400/40 flex items-center justify-center text-rose-300 shadow-sm shadow-rose-500/30">
               <ChatsTeardrop size={19} weight="duotone" />
             </div>
             <span className="text-base font-bold tracking-tight text-white">
@@ -93,7 +93,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
 
           <nav
             aria-label="Authentication mode"
-            className="hidden sm:flex items-center p-1 rounded-full bg-[#091226]/85 border border-blue-300/18 backdrop-blur-xl text-xs font-medium shadow-lg shadow-black/25"
+            className="hidden sm:flex items-center p-1 rounded-full bg-[#1B050E]/85 border border-rose-300/18 backdrop-blur-xl text-xs font-medium shadow-lg shadow-black/25"
           >
             <button
               type="button"
@@ -103,7 +103,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
               }}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                 activeTab === 'login' || activeTab === 'setup'
-                  ? 'bg-[#142547] text-white border border-blue-300/25 shadow-xs'
+                  ? 'bg-gradient-to-r from-[#580E27] to-[#7A1334] text-white border border-rose-300/30 shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -118,7 +118,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
               }}
               className={`px-3.5 py-1.5 rounded-full transition cursor-pointer ${
                 activeTab === 'join'
-                  ? 'bg-[#142547] text-white border border-blue-300/25 shadow-xs'
+                  ? 'bg-gradient-to-r from-[#580E27] to-[#7A1334] text-white border border-rose-300/30 shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
@@ -128,8 +128,8 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="hidden md:flex items-center gap-2 pl-3.5 pr-1.5 py-1 rounded-full bg-[#091226]/85 border border-blue-300/18 text-xs text-slate-300">
-            <MagnifyingGlass size={13} className="text-slate-400" />
+          <div className="hidden md:flex items-center gap-2 pl-3.5 pr-1.5 py-1 rounded-full bg-[#1B050E]/85 border border-rose-300/18 text-xs text-slate-300">
+            <MagnifyingGlass size={13} className="text-rose-200/70" />
             <input
               type="text"
               value={inviteInput}
@@ -139,9 +139,9 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
               }}
               placeholder="Paste invite code..."
               aria-label="Quick invite code lookup"
-              className="bg-transparent w-40 text-xs text-white placeholder-slate-400 focus:outline-none"
+              className="bg-transparent w-40 text-xs text-white placeholder-rose-200/45 focus:outline-none"
             />
-            <span className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white shadow shadow-blue-500/40">
+            <span className="w-6 h-6 rounded-full bg-gradient-to-br from-pink-400 via-rose-500 to-red-600 flex items-center justify-center text-white shadow shadow-rose-500/45">
               <span className="w-2 h-2 rounded-full bg-white" />
             </span>
           </div>
@@ -150,11 +150,15 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
             type="button"
             onClick={() => {
               setError('');
-              if (activeTab === 'join' && onSwitchToLogin) onSwitchToLogin();
-              setActiveTab(mode === 'setup' ? 'setup' : 'login');
+              if (inviteInput.trim()) {
+                setActiveTab('join');
+              } else {
+                if (activeTab === 'join' && onSwitchToLogin) onSwitchToLogin();
+                setActiveTab(mode === 'setup' ? 'setup' : 'login');
+              }
               emailInputRef.current?.focus();
             }}
-            className="px-5 py-2 rounded-full bg-white hover:bg-blue-50 text-[#050A18] text-xs font-bold shadow-lg shadow-white/15 transition cursor-pointer"
+            className="px-5 py-2 rounded-full bg-white hover:bg-rose-50 text-[#19030A] text-xs font-bold shadow-lg shadow-white/15 transition cursor-pointer"
           >
             Connect
           </button>
@@ -169,20 +173,20 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
           className="w-full max-w-[424px]"
         >
           <form onSubmit={handleSubmit} className="relative">
-            <div className="relative rounded-[30px] bg-[#061026]/55 backdrop-blur-2xl border border-blue-200/18 shadow-[0_28px_80px_-14px_rgba(2,6,20,0.92),inset_0_1px_0_rgba(191,219,254,0.16)] p-3.5 pb-9 overflow-visible">
-              {/* Luminous blue horizon beam glowing through the center notch seam */}
+            <div className="relative rounded-[30px] bg-[#16040C]/60 backdrop-blur-2xl border border-rose-200/18 shadow-[0_28px_80px_-14px_rgba(12,1,6,0.92),inset_0_1px_0_rgba(254,205,211,0.16)] p-3.5 pb-9 overflow-visible">
+              {/* Luminous crimson-red-pink horizon beam glowing through the center notch seam */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 w-[88%] h-24 rounded-full blur-2xl"
                 style={{
                   background:
-                    'radial-gradient(ellipse at center, rgba(96, 165, 250, 0.34) 0%, rgba(59, 130, 246, 0.14) 55%, transparent 78%)',
+                    'radial-gradient(ellipse at center, rgba(251, 113, 133, 0.36) 0%, rgba(225, 29, 72, 0.22) 45%, rgba(236, 72, 153, 0.14) 70%, transparent 80%)',
                 }}
               />
 
               {/* Top Card Pill Tabs */}
               <div className="relative z-10 flex items-center justify-between gap-2 mb-3 px-1">
-                <div className="flex items-center p-1 rounded-full bg-[#040B1A]/75 border border-blue-300/15 text-xs font-medium">
+                <div className="flex items-center p-1 rounded-full bg-[#120309]/75 border border-rose-300/15 text-xs font-medium">
                   {mode === 'setup' && (
                     <button
                       type="button"
@@ -192,7 +196,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                       }}
                       className={`px-3.5 py-1 rounded-full transition cursor-pointer ${
                         activeTab === 'setup'
-                          ? 'bg-[#14284E] text-white border border-blue-300/22 shadow-xs'
+                          ? 'bg-gradient-to-r from-[#5F102B] to-[#831538] text-white border border-rose-300/25 shadow-xs'
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
@@ -207,7 +211,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                     }}
                     className={`px-3.5 py-1 rounded-full transition cursor-pointer ${
                       activeTab === 'login'
-                        ? 'bg-[#14284E] text-white border border-blue-300/22 shadow-xs'
+                        ? 'bg-gradient-to-r from-[#5F102B] to-[#831538] text-white border border-rose-300/25 shadow-xs'
                         : 'text-slate-300 hover:text-white'
                     }`}
                   >
@@ -221,7 +225,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                     }}
                     className={`px-3.5 py-1 rounded-full transition cursor-pointer ${
                       activeTab === 'join'
-                        ? 'bg-[#14284E] text-white border border-blue-300/22 shadow-xs'
+                        ? 'bg-gradient-to-r from-[#5F102B] to-[#831538] text-white border border-rose-300/25 shadow-xs'
                         : 'text-slate-300 hover:text-white'
                     }`}
                   >
@@ -229,7 +233,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                   </button>
                 </div>
 
-                <span className="text-[11px] font-medium text-blue-200/70 pr-1.5">
+                <span className="text-[11px] font-medium text-rose-200/75 pr-1.5">
                   {accountName || 'DeepChat'}
                 </span>
               </div>
@@ -268,7 +272,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                           value={workspaceName}
                           onChange={(e) => setWorkspaceName(e.target.value)}
                           placeholder="Workspace Name"
-                          className="w-full bg-transparent text-base font-semibold text-white placeholder-slate-400/65 focus:outline-none border-b border-blue-300/15 pb-1"
+                          className="w-full bg-transparent text-base font-semibold text-white placeholder-slate-400/65 focus:outline-none border-b border-rose-300/18 pb-1"
                         />
                       </div>
                     )}
@@ -288,7 +292,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Your Name"
-                          className="w-full bg-transparent text-base font-medium text-white placeholder-slate-400/65 focus:outline-none border-b border-blue-300/15 pb-1"
+                          className="w-full bg-transparent text-base font-medium text-white placeholder-slate-400/65 focus:outline-none border-b border-rose-300/18 pb-1"
                         />
                       </div>
                     )}
@@ -310,17 +314,17 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                   </div>
 
                   {/* Clean Vertical Side Capsule (matching reference selector capsule) */}
-                  <div className="shrink-0 w-14 py-2.5 rounded-2xl bg-[#0D1E42]/70 border border-blue-200/15 flex flex-col items-center justify-center gap-1 shadow-inner">
-                    <span className="w-7 h-7 rounded-full bg-blue-500/20 border border-blue-300/25 flex items-center justify-center text-blue-300">
+                  <div className="shrink-0 w-14 py-2.5 rounded-2xl bg-[#320817]/75 border border-rose-200/16 flex flex-col items-center justify-center gap-1 shadow-inner">
+                    <span className="w-7 h-7 rounded-full bg-rose-500/20 border border-rose-300/28 flex items-center justify-center text-rose-200">
                       <At size={15} weight="bold" />
                     </span>
-                    <span className="text-[10px] font-bold tracking-wider text-blue-100/90">EMAIL</span>
+                    <span className="text-[10px] font-bold tracking-wider text-rose-100/90">EMAIL</span>
                   </div>
                 </div>
 
                 {/* Floating Center Lock Orb inside sculpted notch */}
                 <div className="relative z-20 flex justify-center -my-5 pointer-events-none">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-b from-[#60A5FA] to-[#2563EB] border border-blue-200/45 flex items-center justify-center text-white shadow-[0_0_26px_rgba(59,130,246,0.75)]">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F43F5E] via-[#E11D48] to-[#EC4899] border border-pink-200/50 flex items-center justify-center text-white shadow-[0_0_26px_rgba(244,63,94,0.8)]">
                     {activeTab === 'join' ? (
                       <UserPlus size={16} weight="bold" />
                     ) : activeTab === 'setup' ? (
@@ -338,8 +342,8 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                       <label htmlFor={passwordId} className="text-xs font-medium text-slate-300/85">
                         {activeTab === 'join' ? 'Invite Code & Password' : 'Password'}
                       </label>
-                      <span className="text-[10.5px] text-blue-200/70 flex items-center gap-1">
-                        <ShieldCheck size={12} weight="duotone" className="text-blue-400" />
+                      <span className="text-[10.5px] text-rose-200/75 flex items-center gap-1">
+                        <ShieldCheck size={12} weight="duotone" className="text-pink-400" />
                         Encrypted
                       </span>
                     </div>
@@ -360,7 +364,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                           value={inviteInput}
                           onChange={(e) => setInviteInput(e.target.value)}
                           placeholder="Enter invite code"
-                          className="w-full bg-transparent text-sm font-mono text-blue-200 placeholder-slate-400/65 focus:outline-none border-b border-blue-300/15 pb-1"
+                          className="w-full bg-transparent text-sm font-mono text-pink-200 placeholder-slate-400/65 focus:outline-none border-b border-rose-300/18 pb-1"
                         />
                       </div>
                     )}
@@ -393,26 +397,26 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
                     type="button"
                     onClick={() => setShowPassword((s) => !s)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="shrink-0 w-14 py-2.5 rounded-2xl bg-[#0D1E42]/70 border border-blue-200/15 hover:border-blue-300/35 flex flex-col items-center justify-center gap-1 text-blue-200 hover:text-white cursor-pointer transition shadow-inner"
+                    className="shrink-0 w-14 py-2.5 rounded-2xl bg-[#320817]/75 border border-rose-200/16 hover:border-rose-300/40 flex flex-col items-center justify-center gap-1 text-rose-200 hover:text-white cursor-pointer transition shadow-inner"
                   >
-                    <span className="w-7 h-7 rounded-full bg-blue-500/20 border border-blue-300/25 flex items-center justify-center">
+                    <span className="w-7 h-7 rounded-full bg-rose-500/20 border border-rose-300/28 flex items-center justify-center">
                       {showPassword ? <EyeSlash size={15} weight="duotone" /> : <Eye size={15} weight="duotone" />}
                     </span>
-                    <span className="text-[10px] font-bold tracking-wider text-blue-100/85">
+                    <span className="text-[10px] font-bold tracking-wider text-rose-100/90">
                       {showPassword ? 'HIDE' : 'SHOW'}
                     </span>
                   </button>
                 </div>
               </div>
 
-              {/* Overlapping Cosmic Blue CTA Pill */}
+              {/* Overlapping Crimson-Red-Pink CTA Pill */}
               <div className="absolute left-1/2 -bottom-4.5 -translate-x-1/2 w-[52%] min-w-[190px] z-20">
                 <motion.button
                   type="submit"
                   disabled={loading}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full py-2.5 px-6 rounded-full bg-gradient-to-r from-[#6EB0FF] via-[#4C91FA] to-[#3B82F6] hover:from-[#7EBAFF] hover:to-[#5393FA] disabled:opacity-50 text-white text-sm font-bold border-t border-white/40 shadow-[0_10px_28px_rgba(59,130,246,0.52)] transition cursor-pointer"
+                  className="w-full py-2.5 px-6 rounded-full bg-gradient-to-r from-[#DC2626] via-[#E11D48] to-[#EC4899] hover:from-[#EF4444] hover:via-[#F43F5E] hover:to-[#F472B6] disabled:opacity-50 text-white text-sm font-bold border-t border-rose-200/40 shadow-[0_10px_28px_rgba(225,29,72,0.58)] transition cursor-pointer"
                 >
                   {loading
                     ? 'Connecting...'
@@ -428,7 +432,7 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
 
           <p className="mt-9 text-center text-xs text-slate-400">
             DeepChat powered by{' '}
-            <span className="text-blue-400 font-medium">Private Rooms · WebRTC Calls · FastAPI</span>
+            <span className="text-rose-400 font-medium">Private Rooms · WebRTC Calls · FastAPI</span>
           </p>
         </motion.div>
       </main>

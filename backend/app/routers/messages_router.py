@@ -1,11 +1,11 @@
 import datetime as dt
 import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
-from sqlalchemy import func, text
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 from ..auth import get_current_session, get_current_user
 from ..config import settings
-from ..database import SessionLocal, get_db
+from ..database import SessionLocal, delete_message_fts, get_db, index_message_fts
 from ..models import Bookmark, Boost, Membership, Message, Room, SessionRoomUnlock, User, UserSession, utcnow
 from ..push import send_push_to_user
 from ..schemas import BoostCreateRequest, MessageCreateRequest, MessageUpdateRequest, PollVoteRequest
@@ -42,14 +42,6 @@ def _check_room_access(db: Session, room_id: int, user: User, session_id: int | 
         if not unlocked:
             raise HTTPException(status_code=status.HTTP_423_LOCKED, detail="Room is locked. Enter passcode to unlock.")
     return room, membership
-
-
-def _index_message_fts(db: Session, msg: Message):
-    db.execute(text("DELETE FROM messages_fts WHERE message_id = :mid"), {"mid": msg.id})
-    db.execute(
-        text("INSERT INTO messages_fts (message_id, room_id, body) VALUES (:mid, :rid, :body)"),
-        {"mid": msg.id, "rid": msg.room_id, "body": msg.body or ""},
-    )
 
 
 def _dispatch_notifications(room_id: int, sender_id: int, sender_name: str, body: str):
@@ -111,7 +103,7 @@ async def _create_message_core(
     room.messages_count = (room.messages_count or 0) + 1
     room.updated_at = utcnow()
     db.flush()
-    _index_message_fts(db, msg)
+    index_message_fts(db, msg.id, msg.room_id, msg.body or "")
 
     other_memberships = (
         db.query(Membership)
@@ -163,7 +155,7 @@ def list_messages(
     expired = db.query(Message).filter(Message.room_id == room.id, Message.expires_at != None, Message.expires_at <= now).all()
     if expired:
         for em in expired:
-            db.execute(text("DELETE FROM messages_fts WHERE message_id = :mid"), {"mid": em.id})
+            delete_message_fts(db, em.id)
             db.delete(em)
         if room.messages_count >= len(expired):
             room.messages_count -= len(expired)
@@ -286,7 +278,7 @@ async def update_message(
 
     msg.body = payload.body
     msg.updated_at = utcnow()
-    _index_message_fts(db, msg)
+    index_message_fts(db, msg.id, msg.room_id, msg.body or "")
     db.commit()
     db.refresh(msg)
     bookmarked_ids = _user_bookmarked_ids(db, current_user.id)
@@ -313,7 +305,7 @@ async def delete_message(
     room = db.query(Room).filter(Room.id == room_id).first()
     if room and room.messages_count > 0:
         room.messages_count -= 1
-    db.execute(text("DELETE FROM messages_fts WHERE message_id = :mid"), {"mid": msg.id})
+    delete_message_fts(db, msg.id)
     db.delete(msg)
     db.commit()
     await ws_manager.broadcast_room(room_id, {"type": "message.deleted", "message_id": message_id})
