@@ -27,6 +27,10 @@ def get_session_token(request: Request) -> str | None:
     auth = request.headers.get("Authorization", "")
     if auth.lower().startswith("bearer "):
         return auth[7:].strip()
+    if request.method == "GET" and request.url.path.startswith(("/api/uploads/", "/api/users/", "/api/account/logo")):
+        query_token = request.query_params.get("token")
+        if query_token:
+            return query_token.strip()
     return None
 
 

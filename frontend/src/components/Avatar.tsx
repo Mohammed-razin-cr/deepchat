@@ -1,5 +1,6 @@
 import { Robot } from '@phosphor-icons/react';
 import type { User } from '../types';
+import { resolveAssetUrl } from '../utils/serverUrl';
 
 const PALETTE = [
   'bg-violet-600',
@@ -48,7 +49,7 @@ export function Avatar({
     <div className="relative inline-flex shrink-0">
       {user.avatar_url ? (
         <img
-          src={user.avatar_url}
+          src={resolveAssetUrl(user.avatar_url)}
           alt={user.name}
           className={`${dims} object-cover ring-1 ring-black/10 dark:ring-white/15`}
         />

@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import { api } from '../api';
 import type { Account, User } from '../types';
+import { getServerBaseUrl, isNativeApp, setServerBaseUrl } from '../utils/serverUrl';
 import { AuroraBackground } from './ui/AuroraBackground';
 
 interface AuthScreensProps {
@@ -32,6 +33,8 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [serverInput, setServerInput] = useState(() => getServerBaseUrl() || 'http://10.0.2.2:3000');
+  const [editingServer, setEditingServer] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -434,6 +437,47 @@ export function AuthScreens({ mode, joinCode, accountName, onAuthenticated, onSw
             DeepChat powered by{' '}
             <span className="text-rose-400 font-medium">Private Rooms · WebRTC Calls · FastAPI</span>
           </p>
+
+          {isNativeApp() && (
+            <div className="mt-3 flex flex-col items-center gap-2">
+              {!editingServer ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingServer(true)}
+                  className="px-3 py-1 rounded-full bg-[#1B050E]/85 border border-rose-300/20 text-[11px] text-rose-200/80 hover:text-white cursor-pointer"
+                >
+                  Server: {serverInput} (Change)
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 bg-[#1B050E]/90 border border-rose-300/25 rounded-full px-3 py-1">
+                  <input
+                    type="url"
+                    value={serverInput}
+                    onChange={(e) => setServerInput(e.target.value)}
+                    placeholder="http://10.0.2.2:3000"
+                    aria-label="Backend Server URL"
+                    className="bg-transparent text-xs text-white w-48 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        const saved = setServerBaseUrl(serverInput);
+                        setServerInput(saved);
+                        setEditingServer(false);
+                        window.location.reload();
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : 'Invalid server URL');
+                      }
+                    }}
+                    className="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </motion.div>
       </main>
     </AuroraBackground>

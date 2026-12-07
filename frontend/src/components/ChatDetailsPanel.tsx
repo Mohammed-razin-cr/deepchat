@@ -20,6 +20,7 @@ import {
 } from '@phosphor-icons/react';
 import type { Message, Room, RoomTask } from '../types';
 import { formatError } from '../utils/errors';
+import { resolveAssetUrl } from '../utils/serverUrl';
 import { safeHostname } from '../utils/url';
 
 interface ChatDetailsPanelProps {
@@ -376,16 +377,17 @@ export function ChatDetailsPanel({
               <p className="text-xs text-zinc-400 dark:text-zinc-500">No media shared yet</p>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                {mediaAttachments.slice(0, 4).map((att) =>
-                  att.content_type.startsWith('image/') ? (
+                {mediaAttachments.slice(0, 4).map((att) => {
+                  const assetUrl = resolveAssetUrl(att.url);
+                  return att.content_type.startsWith('image/') ? (
                     <button
                       type="button"
                       key={att.id}
-                      onClick={() => onPreviewImage({ url: att.url, filename: att.filename })}
+                      onClick={() => onPreviewImage({ url: assetUrl, filename: att.filename })}
                       className="group relative aspect-square rounded-2xl overflow-hidden border border-violet-200/50 dark:border-white/10 bg-black/20 cursor-pointer"
                     >
                       <img
-                        src={att.url}
+                        src={assetUrl}
                         alt={att.filename}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-200"
                       />
@@ -393,18 +395,18 @@ export function ChatDetailsPanel({
                   ) : (
                     <a
                       key={att.id}
-                      href={att.url}
+                      href={assetUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group relative aspect-square rounded-2xl overflow-hidden border border-violet-200/50 dark:border-white/10 bg-black/20"
                     >
-                      <video src={att.url} className="w-full h-full object-cover" />
+                      <video src={assetUrl} className="w-full h-full object-cover" />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white">
                         <Play size={20} weight="fill" />
                       </span>
                     </a>
-                  )
-                )}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -435,7 +437,7 @@ export function ChatDetailsPanel({
                 {fileAttachments.slice(0, 4).map((att) => (
                   <a
                     key={att.id}
-                    href={att.url}
+                    href={resolveAssetUrl(att.url)}
                     download={att.filename}
                     className="flex items-center gap-2.5 p-2.5 rounded-2xl glass-panel hover:border-violet-400/50 transition"
                   >

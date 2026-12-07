@@ -21,6 +21,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type { Account, Room, User } from '../types';
+import { resolveAssetUrl } from '../utils/serverUrl';
 import { Avatar } from './Avatar';
 
 interface SidebarProps {
@@ -210,7 +211,7 @@ export function Sidebar({
         <div className="flex flex-col items-center gap-2.5 w-full px-2">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-600 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-violet-600/35 mb-2 ring-1 ring-white/20">
             {account.logo_url ? (
-              <img src={account.logo_url} alt={account.name} className="w-10 h-10 rounded-2xl object-cover" />
+              <img src={resolveAssetUrl(account.logo_url)} alt={account.name} className="w-10 h-10 rounded-2xl object-cover" />
             ) : (
               <ChatsTeardrop size={21} weight="duotone" />
             )}

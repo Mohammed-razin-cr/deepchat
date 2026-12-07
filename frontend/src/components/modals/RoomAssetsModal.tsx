@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowSquareOut, DownloadSimple, FileText, Image, LinkSimple, Play, X } from '@phosphor-icons/react';
 import type { Attachment } from '../../types';
+import { resolveAssetUrl } from '../../utils/serverUrl';
 import { MotionModal } from '../ui/MotionModal';
 
 export function ImageLightbox({
@@ -26,7 +27,7 @@ export function ImageLightbox({
         <span className="text-sm font-semibold truncate">{image.filename}</span>
         <div className="flex items-center gap-2">
           <a
-            href={image.url}
+            href={resolveAssetUrl(image.url)}
             download={image.filename}
             className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center gap-1.5"
           >
@@ -46,7 +47,7 @@ export function ImageLightbox({
       <motion.img
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        src={image.url}
+        src={resolveAssetUrl(image.url)}
         alt={image.filename}
         onClick={(e) => e.stopPropagation()}
         className="max-h-[80vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/15"
@@ -101,31 +102,32 @@ export function RoomAssetsModal({
           <p className="text-xs text-zinc-400 text-center py-8">No photos or videos shared yet.</p>
         ) : (
           <div className="grid grid-cols-3 gap-2.5">
-            {media.map((att) =>
-              att.content_type.startsWith('image/') ? (
+            {media.map((att) => {
+              const assetUrl = resolveAssetUrl(att.url);
+              return att.content_type.startsWith('image/') ? (
                 <button
                   type="button"
                   key={att.id}
                   onClick={() => onPreviewImage(att)}
                   className="aspect-square rounded-2xl overflow-hidden border border-stone-200 dark:border-zinc-800 cursor-pointer"
                 >
-                  <img src={att.url} alt={att.filename} className="w-full h-full object-cover hover:scale-105 transition" />
+                  <img src={assetUrl} alt={att.filename} className="w-full h-full object-cover hover:scale-105 transition" />
                 </button>
               ) : (
                 <a
                   key={att.id}
-                  href={att.url}
+                  href={assetUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative aspect-square rounded-2xl overflow-hidden border border-stone-200 dark:border-zinc-800 bg-black/30"
                 >
-                  <video src={att.url} className="w-full h-full object-cover" />
+                  <video src={assetUrl} className="w-full h-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/30 text-white">
                     <Play size={22} weight="fill" />
                   </span>
                 </a>
-              )
-            )}
+              );
+            })}
           </div>
         )
       )}
@@ -138,7 +140,7 @@ export function RoomAssetsModal({
             {files.map((att) => (
               <a
                 key={att.id}
-                href={att.url}
+                href={resolveAssetUrl(att.url)}
                 download={att.filename}
                 className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-zinc-900/70 border border-stone-200 dark:border-zinc-800 hover:border-violet-400 transition"
               >

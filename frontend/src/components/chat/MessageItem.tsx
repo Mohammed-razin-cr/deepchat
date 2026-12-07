@@ -19,6 +19,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type { Message, User } from '../../types';
+import { resolveAssetUrl } from '../../utils/serverUrl';
 import { safeHostname } from '../../utils/url';
 import { Avatar } from '../Avatar';
 import { SpotlightCard } from '../ui/SpotlightCard';
@@ -444,16 +445,17 @@ export function MessageItem({
                 const isImg = att.content_type.startsWith('image/');
                 const isVideo = att.content_type.startsWith('video/');
                 const isAudio = att.content_type.startsWith('audio/');
+                const assetUrl = resolveAssetUrl(att.url);
                 if (isImg) {
                   return (
                     <button
                       type="button"
                       key={att.id}
-                      onClick={() => onPreviewImage({ url: att.url, filename: att.filename })}
+                      onClick={() => onPreviewImage({ url: assetUrl, filename: att.filename })}
                       className="block text-left cursor-pointer"
                     >
                       <img
-                        src={att.url}
+                        src={assetUrl}
                         alt={att.filename}
                         className="max-h-60 max-w-xs rounded-2xl border border-white/15 shadow-sm object-cover hover:opacity-95 transition"
                       />
@@ -464,7 +466,7 @@ export function MessageItem({
                   return (
                     <video
                       key={att.id}
-                      src={att.url}
+                      src={assetUrl}
                       controls
                       className="max-h-60 max-w-xs rounded-2xl border border-white/15"
                     />
@@ -479,14 +481,14 @@ export function MessageItem({
                       <span className="text-[10px] font-medium opacity-80">
                         Voice Note · {formatBytes(att.byte_size)}
                       </span>
-                      <audio src={att.url} controls className="max-w-[230px] h-8" />
+                      <audio src={assetUrl} controls className="max-w-[230px] h-8" />
                     </div>
                   );
                 }
                 return (
                   <a
                     key={att.id}
-                    href={att.url}
+                    href={assetUrl}
                     download={att.filename}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-black/20 border border-white/15 hover:border-white/30 transition"
                   >

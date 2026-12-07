@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { api } from '../api';
 import type { Boost, CallParticipant, CallSignal, Message, Room, User } from '../types';
+import { wsUrl } from '../utils/serverUrl';
 
 interface UseWorkspaceSocketsOptions {
   currentUser: User | null;
@@ -76,8 +77,7 @@ export function useWorkspaceSockets({
 
     const connect = () => {
       if (closedByEffect) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${proto}//${window.location.host}/ws/user`);
+      const ws = new WebSocket(wsUrl('/ws/user'));
       userWsRef.current = ws;
 
       ws.onopen = () => {
@@ -134,8 +134,7 @@ export function useWorkspaceSockets({
 
     const connect = () => {
       if (closedByEffect) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${proto}//${window.location.host}/ws/rooms/${activeRoomId}`);
+      const ws = new WebSocket(wsUrl(`/ws/rooms/${activeRoomId}`));
       roomWsRef.current = ws;
 
       ws.onopen = () => {

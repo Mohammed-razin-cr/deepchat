@@ -12,16 +12,23 @@ import type {
   User,
 } from './types';
 
+import { apiUrl, getNativeToken, setNativeToken } from './utils/serverUrl';
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const token = getNativeToken();
+  const res = await fetch(apiUrl(path), {
     credentials: 'include',
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
   });
   if (!res.ok) {
+    if (res.status === 401 && path === '/api/bootstrap') {
+      setNativeToken(null);
+    }
     let msg = `Request failed (${res.status})`;
     try {
       const err = (await res.json()) as { detail?: string };
@@ -37,16 +44,40 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   bootstrap: () =>
     request<{ needs_setup: boolean; account: Account | null; user: User | null }>('/api/bootstrap'),
-  firstRun: (data: { account_name: string; name: string; email_address: string; password: string }) =>
-    request<{ account: Account; user: User }>('/api/first_run', { method: 'POST', body: JSON.stringify(data) }),
-  login: (data: { email_address: string; password: string }) =>
-    request<{ user: User }>('/api/session', { method: 'POST', body: JSON.stringify(data) }),
-  logout: () => request<{ ok: boolean }>('/api/session', { method: 'DELETE' }),
+  firstRun: async (data: { account_name: string; name: string; email_address: string; password: string }) => {
+    const res = await request<{ account: Account; user: User; token?: string }>('/api/first_run', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    if (res.token) setNativeToken(res.token);
+    return res;
+  },
+  login: async (data: { email_address: string; password: string }) => {
+    const res = await request<{ user: User; token?: string }>('/api/session', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    if (res.token) setNativeToken(res.token);
+    return res;
+  },
+  logout: async () => {
+    try {
+      return await request<{ ok: boolean }>('/api/session', { method: 'DELETE' });
+    } finally {
+      setNativeToken(null);
+    }
+  },
 
   checkJoinCode: (code: string) =>
     request<{ account: { name: string; logo_url: string | null } }>(`/api/join/${encodeURIComponent(code)}`),
-  joinAccount: (code: string, data: { name: string; email_address: string; password: string }) =>
-    request<{ user: User }>(`/api/join/${encodeURIComponent(code)}`, { method: 'POST', body: JSON.stringify(data) }),
+  joinAccount: async (code: string, data: { name: string; email_address: string; password: string }) => {
+    const res = await request<{ user: User; token?: string }>(`/api/join/${encodeURIComponent(code)}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    if (res.token) setNativeToken(res.token);
+    return res;
+  },
 
   listUsers: () => request<{ users: User[] }>('/api/users'),
   autocompleteUsers: (q: string) =>

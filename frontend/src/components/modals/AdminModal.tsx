@@ -15,6 +15,7 @@ import { Avatar } from '../Avatar';
 import { MotionModal } from '../ui/MotionModal';
 import { ModalError } from './ModalAlerts';
 import { formatError } from '../../utils/errors';
+import { resolveAssetUrl } from '../../utils/serverUrl';
 
 export function AdminModal({
   account,
@@ -156,7 +157,7 @@ export function AdminModal({
             <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Workspace Logo</div>
             <div className="flex items-center gap-3">
               {account.logo_url ? (
-                <img src={account.logo_url} alt={account.name} className="w-10 h-10 rounded-xl object-cover border border-stone-200 dark:border-zinc-700" />
+                <img src={resolveAssetUrl(account.logo_url)} alt={account.name} className="w-10 h-10 rounded-xl object-cover border border-stone-200 dark:border-zinc-700" />
               ) : (
                 <div className="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center font-bold text-sm">
                   {account.name.slice(0, 2).toUpperCase()}
